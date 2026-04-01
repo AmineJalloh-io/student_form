@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Student Daily Form</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+    font-family: Arial;
+    background:#f4f6f9;
+    padding:15px;
+}
+
+.navbar{
+    background:#003366;
+    color:white;
+    padding:12px;
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.container{
+    background:white;
+    padding:20px;
+    margin-top:15px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#007bff;
+    color:white;
+    border:none;
+    border-radius:6px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+#signature-pad{
+    border:2px dashed #999;
+    border-radius:6px;
+    width:100%;
+    height:200px;
+}
+
+.clear-btn{
+    background:red;
+    margin-top:5px;
+}
+
+/* FOOTER */
+.footer {
+    background: #002244;
+    color: white;
+    padding: 30px;
+    margin-top: 40px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 20px;
+}
+
+.copyright {
+    text-align: center;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+🎓 College Student Daily Form  
+<div id="liveDateTime"></div>
+</div>
+
+<div class="container">
+
+<form id="myForm" action="https://formspree.io/f/xzzekvlr" method="POST">
+
+<label>Student Name</label>
+<input type="text" name="student_name" required>
+
+<label>Student ID</label>
+<input type="text" name="student_id" required>
+
+<label>Department</label>
+<select name="department" required>
+<option value="">Select Department</option>
+<option>Computer Science</option>
+<option>Islamic & Arabic</option>
+<option>Public Health</option>
+<option>H.R.M</option>
+<option>Nursing</option>
+<option>TechVoc</option>
+</select>
+
+<label>Form Fill-In Date & Time</label>
+<input type="text" id="fill_in_display" readonly>
+
+<label>Form Fill-Out Date & Time</label>
+<input type="text" id="fill_out_display" readonly>
+
+<!-- Hidden fields for database -->
+<input type="hidden" name="fill_in_time" id="fill_in_time">
+<input type="hidden" name="fill_out_time" id="fill_out_time">
+<input type="hidden" name="signature" id="signature">
+
+<label>Signature</label>
+<canvas id="signature-pad"></canvas>
+<button type="button" class="clear-btn" onclick="clearSignature()">Clear Signature</button>
+
+<br><br>
+<button type="submit">Submit Form</button>
+
+</form>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-grid">
+
+        <div>
+            <h4>Contact</h4>
+           <a href="popups.html" rel="noopener noreferrer">
+   Contact Us
+</a>
+</div>
+
+        <div>
+           <h4>Events</h4>
+           <a href="events.html" rel="noopener noreferrer">
+    See Events
+</a>
+        </div>
+
+        <div>
+            <h4>Address</h4>
+           <a href="address.html" rel="noopener noreferrer">
+    Find Us here
+    </a>
+        </div>
+
+     <div>
+        <h4>Policies</h4>
+        <a href="policies.html" rel="noopener noreferrer">
+   View Our Policies
+   </a>
+        </div>        
+
+    </div>
+
+    <div class="copyright">
+        © 2026 MBCA. All rights reserved.
+    </div>
+</footer>
+
+<script>
+/* LIVE CLOCK */
+function updateClock(){
+    const now = new Date();
+    document.getElementById("liveDateTime").innerHTML =
+        now.toLocaleString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+/* AUTO FILL-IN TIME */
+function getMySQLDateTime(){
+    return new Date().toISOString().slice(0,19).replace("T"," ");
+}
+
+// set fill-in immediately
+const fillInNow = getMySQLDateTime();
+
+document.getElementById("fill_in_time").value = fillInNow;
+document.getElementById("fill_in_display").value = fillInNow;
+
+/* SIGNATURE PAD */
+const canvas = document.getElementById("signature-pad");
+const ctx = canvas.getContext("2d");
+
+let drawing=false;
+
+canvas.addEventListener("mousedown",()=>drawing=true);
+canvas.addEventListener("mouseup",()=>drawing=false);
+canvas.addEventListener("mousemove",draw);
+
+function draw(e){
+    if(!drawing) return;
+    ctx.lineWidth=2;
+    ctx.lineCap="round";
+
+    const rect = canvas.getBoundingClientRect();
+    ctx.lineTo(e.clientX-rect.left, e.clientY-rect.top);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(e.clientX-rect.left, e.clientY-rect.top);
+}
+
+function clearSignature(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+/* BEFORE SUBMIT */
+document.getElementById("studentForm").addEventListener("submit", function(){
+
+    const fillOutNow = getMySQLDateTime();
+
+    // set both hidden and visible
+    document.getElementById("fill_out_time").value = fillOutNow;
+    document.getElementById("fill_out_display").value = fillOutNow;
+
+    // save signature
+    document.getElementById("signature").value =
+        canvas.toDataURL();
+});
+</script>
+
+</body>
+</html>

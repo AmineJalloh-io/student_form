@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Policies Popup</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        /* Button Style */
+        .open-btn {
+            padding: 10px 20px;
+            background-color: #004080;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .open-btn:hover {
+            background-color: #0066cc;
+        }
+
+        /* Popup Background */
+        .popup {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        /* Popup Content */
+        .popup-content {
+            background-color: #fff;
+            margin: 10% auto;
+            padding: 20px;
+            width: 400px;
+            border-radius: 10px;
+            text-align: left;
+            animation: fadeIn 0.4s;
+        }
+
+        /* Close Button */
+        .close {
+            float: right;
+            font-size: 20px;
+            cursor: pointer;
+            color: red;
+        }
+
+        .close:hover {
+            color: darkred;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+
+        h2 {
+            text-align: center;
+            color: #004080;
+        }
+
+        ul {
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html">Go to Home</a>
+
+    <!-- Open Popup Button -->
+    <button class="open-btn" onclick="openPopup()">View Policies</button>
+
+    <!-- Popup -->
+    <div class="popup" id="policyPopup">
+        <div class="popup-content">
+            <span class="close" onclick="closePopup()">&times;</span>
+            <h2>Policies</h2>
+
+            <ul>
+                <li>Condition of Services</li>
+                <li>Sanctity by Administration</li>
+                <li>Order</li>
+                <li>Exams in accordance with Institution Policies</li>
+                <li>Terms of Services</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function openPopup() {
+            document.getElementById("policyPopup").style.display = "block";
+        }
+
+        function closePopup() {
+            document.getElementById("policyPopup").style.display = "none";
+        }
+
+        // Close when clicking outside the popup
+        window.onclick = function(event) {
+            let popup = document.getElementById("policyPopup");
+            if (event.target == popup) {
+                popup.style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+</html>

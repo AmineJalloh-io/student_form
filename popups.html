@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Pop‑up</title>
+    <!-- Font Awesome 6 (free) for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f5fa 0%, #e6ecf3 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* mock website content */
+        .mock-page {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(3px);
+            border-radius: 2.5rem;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 30px 50px -20px rgba(0, 20, 40, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+
+        .mock-page h1 {
+            font-size: 2.4rem;
+            font-weight: 600;
+            color: #112b4f;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .mock-page .accent {
+            color: #2563c0;
+            border-bottom: 3px solid #3b82f6;
+            display: inline-block;
+            padding-bottom: 0.2rem;
+        }
+
+        .mock-page p {
+            font-size: 1.2rem;
+            color: #1e293b;
+            margin: 1rem 0 2rem;
+            opacity: 0.8;
+        }
+
+        .open-popup-btn {
+            background: #0f2b4f;
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 500;
+            padding: 1rem 2.8rem;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -8px #1e3a5f;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #3170c0;
+        }
+
+        .open-popup-btn i {
+            font-size: 1.3rem;
+        }
+
+        .open-popup-btn:hover {
+            background: #153e6f;
+            transform: scale(1.02);
+            box-shadow: 0 20px 25px -10px #0a2647;
+        }
+
+        /* ---------- OVERLAY / POPUP NOTE ---------- */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;         /* hidden by default */
+            opacity: 0;
+            transition: opacity 0.25s ease, visibility 0.25s;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .popup-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* popup card — note style with subtle fold / tape */
+        .popup-card {
+            background: #ffffff;
+            max-width: 480px;
+            width: 100%;
+            border-radius: 32px;
+            box-shadow: 0 35px 60px -15px rgba(0, 20, 40, 0.4), 0 0 0 1px rgba(156, 188, 226, 0.3) inset;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.15, 1, 0.3, 1.05);
+            position: relative;
+            background: linear-gradient(145deg, #fbfdff 0%, #f4f9ff 100%);
+        }
+
+        .active .popup-card {
+            transform: scale(1) translateY(0);
+        }
+
+        /* little sticky note folded corner effect */
+        .popup-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, transparent 50%, #dbe6f5 50%);
+            border-radius: 0 32px 0 16px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* header with paper clip icon */
+        .popup-header {
+            padding: 1.8rem 2rem 0.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .popup-header i {
+            font-size: 2.2rem;
+            color: #2563c0;
+            background: rgba(37, 99, 192, 0.08);
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        .popup-header h2 {
+            font-size: 1.9rem;
+            font-weight: 550;
+            letter-spacing: -0.02em;
+            color: #0b2549;
+            margin-top: 5px;
+        }
+
+        .popup-header h2 span {
+            font-weight: 380;
+            font-size: 1rem;
+            color: #5276a5;
+            margin-left: 8px;
+        }
+
+        /* contact rows — phone & email grid */
+        .contact-list {
+            padding: 0.8rem 2rem 1.5rem 2rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 0.9rem 0;
+            border-bottom: 1px dashed #b9d1f0;
+        }
+
+        .contact-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .contact-icon {
+            width: 46px;
+            height: 46px;
+            background: #eaf1fd;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1d4ed8;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .contact-details {
+            flex: 1;
+        }
+
+        .contact-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: #5479a7;
+            margin-bottom: 3px;
+        }
+
+        .contact-value {
+            font-size: 1.35rem;
+            font-weight: 520;
+            color: #0a2942;
+            word-break: break-word;
+        }
+
+        .contact-value i {
+            color: #2563c0;
+            font-size: 0.9rem;
+            margin-left: 6px;
+            opacity: 0.7;
+        }
+
+        .contact-value a {
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 1px dotted #85afe6;
+        }
+
+        .contact-value a:hover {
+            border-bottom: 2px solid #2563c0;
+        }
+
+        /* extra note area (tiny memo) */
+        .popup-note-footer {
+            background: #e7f0fe;
+            margin: 0 2rem 2rem 2rem;
+            padding: 0.9rem 1.3rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: #25466e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .popup-note-footer i {
+            color: #3b82f6;
+            font-size: 1.1rem;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            cursor: pointer;
+            color: #6f8db0;
+            transition: color 0.2s;
+            line-height: 1;
+            padding: 5px;
+        }
+
+        .close-btn:hover {
+            color: #0b2b50;
+        }
+
+        /* small helper */
+        .demo-hint {
+            margin-top: 2.5rem;
+            color: #3f506e;
+            font-size: 0.9rem;
+            background: rgba(255,255,240,0.5);
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            backdrop-filter: blur(2px);
+        }
+
+        /* responsive */
+        @media (max-width: 450px) {
+            .popup-header h2 { font-size: 1.6rem; }
+            .contact-value { font-size: 1.2rem; }
+            .popup-card { border-radius: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html">Go to Home</a>
+
+    <!-- mock website area (just to show context) -->
+    <div class="mock-page">
+        <h1> ✦ <span class="accent">flat</span>systems ✦</h1>
+        <p><i class="fa-regular fa-note-sticky" style="color:#2563c0;"></i>click the  button to see contacts</p>
+        <button class="open-popup-btn" id="showPopupBtn">
+            <i class="fa-solid fa-paperclip"></i> Contact us.
+        </button>
+        <div class="demo-hint">
+            <i class="fa-regular fa-eye"></i> One Click it Pops Up
+        </div>
+    </div>
+
+    <!-- POPUP NOTE (overlay + card) -->
+    <div class="popup-overlay" id="contactPopupOverlay">
+        <div class="popup-card">
+
+            <!-- close 'x' button -->
+            <button class="close-btn" id="closePopupBtn" aria-label="Close note">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- header with pushpin icon -->
+            <div class="popup-header">
+                <i class="fa-solid fa-thumbtack" style="transform: rotate(10deg);"></i>
+                <h2>contact note <span>· pinned</span></h2>
+            </div>
+
+            <!-- main contact list (phone & emails) -->
+            <div class="contact-list">
+                <!-- phone numbers -->
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+                    <div class="contact-details">
+                        <div class="contact-label">main support</div>
+                        <div class="contact-value">
+                            <a href="tel:+18885551234"><i class="fa-solid fa-microchip"></i> +232 (30) 493‑914 / +232 (79) 088-528</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+                    <div class="contact-details">
+                        <div class="contact-label">emergency / after hours</div>
+                        <div class="contact-value">
+                            <a href="tel:+23278882227/+232"><i class="fa-regular fa-clock"></i> +232 (78) 882‑227 / +232 (75) 902-020</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- email addresses -->
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fa-regular fa-envelope"></i></div>
+                    <div class="contact-details">
+                        <div class="contact-label">general inquiries</div>
+                        <div class="contact-value">
+                            <a href="mailto:hello@flatsystems.demo">malikcollege2022@gmail.com</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-icon"><i class="fa-regular fa-paper-plane"></i></div>
+                    <div class="contact-details">
+                        <div class="contact-label">tech support</div>
+                        <div class="contact-value">
+                            <a href="mailto:help@flatsystems.demo">malikcollege2022@gmail.com</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- tiny footer note (extra reminder) -->
+            <div class="popup-note-footer">
+                <i class="fa-solid fa-reply-all fa-flip-horizontal"></i>
+                <span>we reply within Munites · also <strong>@MBCA</strong> on social</span>
+            </div>
+
+        </div> <!-- end popup-card -->
+    </div> <!-- end overlay -->
+
+    <!-- JavaScript to control popup (no display issues, clean toggle) -->
+    <script>
+        (function() {
+            'use strict';
+
+            const overlay = document.getElementById('contactPopupOverlay');
+            const openBtn = document.getElementById('showPopupBtn');
+            const closeBtn = document.getElementById('closePopupBtn');
+
+            // helper: open popup
+            function openPopup() {
+                overlay.classList.add('active');
+                // optional: prevent body scroll (but not necessary for this demo)
+                document.body.style.overflow = 'hidden';
+            }
+
+            // helper: close popup
+            function closePopup() {
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            // click on open button
+            openBtn.addEventListener('click', openPopup);
+
+            // click on close button (X)
+            closeBtn.addEventListener('click', closePopup);
+
+            // click outside the card (on the overlay) → close
+            overlay.addEventListener('click', function(event) {
+                // if the clicked element is exactly the overlay (background), close
+                if (event.target === overlay) {
+                    closePopup();
+                }
+            });
+
+            // optional: press ESC key to close
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && overlay.classList.contains('active')) {
+                    closePopup();
+                }
+            });
+
+            // (all phone/email links are real mailto/tel so they work as expected)
+        })();
+    </script>
+
+    <!-- extra tiny note: smooth & accessible -->
+    <div style="margin-top: 1.2rem; font-size: 0.85rem; color: #3f5572;">
+        <i class="fa-regular fa-hand-point-right"></i> popup contains clickable numbers & emails
+    </div>
+</body>
+</html>

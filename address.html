@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MBCA Address Popup</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f4f4f4;
+        text-align: center;
+    }
+
+    /* Button */
+    .open-btn {
+        margin-top: 100px;
+        padding: 12px 25px;
+        font-size: 16px;
+        background: #007BFF;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .open-btn:hover {
+        background: #0056b3;
+    }
+
+    /* Popup Background */
+    .popup {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Popup Content */
+    .popup-content {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        width: 320px;
+        text-align: center;
+        position: relative;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .popup-content h2 {
+        margin-bottom: 15px;
+    }
+
+    .popup-content p {
+        line-height: 1.6;
+    }
+
+    /* Close Button */
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 20px;
+        cursor: pointer;
+        color: #333;
+    }
+
+    .close-btn:hover {
+        color: red;
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+        from { transform: scale(0.8); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+</style>
+</head>
+<body>
+
+<button class="open-btn" onclick="openPopup()">View Address</button>
+ <a href="index.html">Go to Home</a>
+
+<!-- Popup -->
+<div class="popup" id="popup">
+    <div class="popup-content">
+        <span class="close-btn" onclick="closePopup()">&times;</span>
+        <h2>MBCA Campus Address</h2>
+        <p>
+            MBCA Campus.<br>
+            No.2e Rokupa Estate, Rokupa<br>
+            Wellington, Freetown<br>
+            Sierra Leone
+        </p>
+    </div>
+</div>
+
+<script>
+    function openPopup() {
+        document.getElementById("popup").style.display = "flex";
+    }
+
+    function closePopup() {
+        document.getElementById("popup").style.display = "none";
+    }
+
+    // Close when clicking outside popup
+    window.onclick = function(event) {
+        let popup = document.getElementById("popup");
+        if (event.target === popup) {
+            popup.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
